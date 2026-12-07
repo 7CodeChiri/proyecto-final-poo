@@ -12,7 +12,10 @@ final class ChallengeGenerator extends Strategy[LevelRequest, LevelLayout]:
   override def id(): String = "desafío"
 
   override def supports(request: LevelRequest): Boolean =
-    request.number() > 0
+    request != null &&
+      request.number() > 0 &&
+      request.damage() >= 0 &&
+      request.seconds() >= 0
 
   private def calculateDensity(level: Int): Double =
     math.min(maxDensity, baseDensity + (level - 1) * densityIncrement)
@@ -21,6 +24,8 @@ final class ChallengeGenerator extends Strategy[LevelRequest, LevelLayout]:
     math.min(10, 4 + (level - 1) / 3)
 
   override def execute(request: LevelRequest): LevelLayout =
+    require(supports(request), "Solicitud de nivel inválida")
+
     val level = request.number()
     val density = calculateDensity(level)
     val enemies = calculateEnemies(level)
