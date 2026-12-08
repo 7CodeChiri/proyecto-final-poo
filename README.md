@@ -84,6 +84,23 @@ El selector carga la clase por nombre, verifica que implemente `Strategy`, invoc
 ## Documentación y entrega
 
 - [Arquitectura](docs/architecture.md) y [diagramas PlantUML](docs/diagrams/)
+
+
+
+## Arquitectura del Proyecto
+
+El proyecto está estructurado de forma modular bajo Maven, integrando componentes en **Java** y **Scala**:
+
+* **`domain`**: Contiene las entidades principales del juego (jugador, enemigos, bombas, mapa y reglas de negocio).
+* **`adaptive-core`**: Implementa el motor de dificultad adaptativa que ajusta los siguientes niveles según el desempeño del jugador.
+* **`persistence` / `db` / `config`**: Gestiona el guardado de partidas, configuraciones y almacenamiento de datos.
+* **`plugin-api` / `plugins-java` / `plugins-scala`**: Arquitectura extensible que permite añadir mecánicas, enemigos y comportamientos funcionales en Java y Scala.
+* **`launcher`**: Módulo encargado de inicializar la interfaz gráfica de escritorio en Java Swing.
+
+## Documentación Adicional
+
+* Consulta la [Guía de Usuario y Mecánicas](docs/GUIA_USUARIO.md) para conocer los controles, tipos de bombas y sistema de cartas.
+
 - [Pruebas y reporte de cobertura](docs/testing.md)
 - [Presentación](docs/presentacion.md) y [guion para la defensa](docs/defensa.md)
 - [Doxygen](Doxyfile) y [plantilla de PR](.github/pull_request_template.md)
