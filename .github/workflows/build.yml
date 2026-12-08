@@ -11,7 +11,14 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: ./mvnw -B clean verify
+      - run: ./mvnw -B clean verify -Pdistribucion
+      - name: Archive Linux executable
+        run: tar -czf launcher/target/untitled-bomberman-linux.tar.gz -C launcher/target/distribucion UntitledBombermanGame
+      - uses: actions/upload-artifact@v4
+        with:
+          name: untitled-bomberman-linux
+          path: launcher/target/untitled-bomberman-linux.tar.gz
+          if-no-files-found: error
       - name: Generate API documentation and diagrams
         run: |
           sudo apt-get update
@@ -31,3 +38,19 @@ jobs:
             launcher/target/site/jacoco-aggregate/
             launcher/target/doxygen/html/
             docs/diagrams/*.svg
+
+  package-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: .\mvnw.cmd -B clean verify -Pdistribucion
+      - uses: actions/upload-artifact@v4
+        with:
+          name: untitled-bomberman-windows
+          path: launcher/target/distribucion/UntitledBombermanGame/
+          if-no-files-found: error

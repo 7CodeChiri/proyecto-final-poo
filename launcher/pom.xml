@@ -91,4 +91,48 @@
       </plugin>
     </plugins>
   </build>
+  <profiles>
+    <profile>
+      <id>distribucion</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-antrun-plugin</artifactId>
+            <version>3.1.0</version>
+            <executions>
+              <execution>
+                <id>empaquetar-ejecutable</id>
+                <phase>verify</phase>
+                <goals><goal>run</goal></goals>
+                <configuration>
+                  <target>
+                    <condition property="jpackage" value="${java.home}/bin/jpackage.exe"
+                               else="${java.home}/bin/jpackage">
+                      <os family="windows"/>
+                    </condition>
+                    <copy file="${project.build.directory}/${project.build.finalName}.jar"
+                          tofile="${project.build.directory}/jpackage-input/game.jar" overwrite="true"/>
+                    <delete dir="${project.build.directory}/distribucion/UntitledBombermanGame"/>
+                    <exec executable="${jpackage}" failonerror="true">
+                      <arg value="--type"/>
+                      <arg value="app-image"/>
+                      <arg value="--name"/>
+                      <arg value="UntitledBombermanGame"/>
+                      <arg value="--input"/>
+                      <arg value="${project.build.directory}/jpackage-input"/>
+                      <arg value="--main-jar"/>
+                      <arg value="game.jar"/>
+                      <arg value="--dest"/>
+                      <arg value="${project.build.directory}/distribucion"/>
+                    </exec>
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
