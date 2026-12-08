@@ -2,6 +2,24 @@
 
 Roguelike de escritorio en Java Swing. Cruza laberintos, derrota enemigos con bombas y elige una de tres cartas al superar cada nivel. El siguiente mapa se adapta al desempeño del jugador.
 
+## Jugar con el ejecutable
+
+Abre **Actions → Build → Artifacts** en GitHub y descarga la distribución de tu sistema. Descomprime el archivo completo en una carpeta donde tengas permiso de escritura. El paquete incluye el entorno de Java 21 que usa el juego.
+
+- **Windows (x64)**. Descarga `untitled-bomberman-windows` y abre `UntitledBombermanGame.exe`.
+- **Linux (x64)**. Descarga `untitled-bomberman-linux`, extrae el archivo `.tar.gz` y ejecuta `./UntitledBombermanGame/bin/UntitledBombermanGame` desde el directorio donde descomprimiste el paquete. El juego requiere una sesión gráfica.
+
+Si quieres generar el ejecutable desde el código, usa un JDK 21 completo con `jpackage` y ejecuta el comando de tu sistema. Maven ejecuta las pruebas antes de crear el paquete.
+
+```powershell
+.\mvnw.cmd clean verify -Pdistribucion
+```
+
+```bash
+./mvnw clean verify -Pdistribucion
+```
+
+El resultado queda en `launcher/target/distribucion/UntitledBombermanGame`. Conserva toda esa carpeta junto al ejecutable para poder abrir el juego.
 
 ## Compilar y jugar
 
