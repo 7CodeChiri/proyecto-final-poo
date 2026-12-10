@@ -87,5 +87,7 @@ El selector carga la clase por nombre, verifica que implemente `Strategy`, invoc
 - [Pruebas y reporte de cobertura](docs/testing.md)
 - [Presentación](docs/presentacion.md) y [guion para la defensa](docs/defensa.md)
 - [Doxygen](Doxyfile) y [plantilla de PR](.github/pull_request_template.md)
+- [Pruebas unitarias del módulo domain](docs/PRUEBAS_DOMINIO.md)
+
 
 GitHub Actions compila el JAR y genera informes de Surefire y JaCoCo, documentación de Doxygen y diagramas SVG. Los archivos aparecen en **Actions → Build → Artifacts** cuando termina la ejecución.
