@@ -131,6 +131,16 @@ sequenceDiagram
 6. El juego recibe la arena y la cantidad de enemigos, y muestra el siguiente nivel.
 7. **Flujo alternativo:** si el jugador pierde toda la vida, `GameWindow` guarda en `ProfileStore` el perfil, nivel alcanzado, bajas y tiempo de partida, y muestra la pantalla de fin.
 
+## Diagramas complementarios
+
+Los siguientes documentos amplían la arquitectura con flujos específicos del código:
+
+- [Combate y lógica de juego](combat.md): movimiento, bombas, explosiones, enemigos, daño y mejoras. Aclara qué comportamientos están implementados dentro de `Run`.
+- [Gestión de perfiles](profiles.md): creación, selección, edición, eliminación y consulta del historial.
+- [Persistencia con SQLite](persistence.md): componentes de acceso a datos, modelo relacional, guardado de resultados e inicialización/cierre de la conexión.
+
+Estos diagramas complementan la vista general; no sustituyen el diagrama principal ni pretenden representar cada instrucción interna de todos los módulos.
+
 ## Fuentes PlantUML
 
 Se conservan los diagramas originales en PlantUML como fuentes editables:
