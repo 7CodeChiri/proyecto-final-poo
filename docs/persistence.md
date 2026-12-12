@@ -51,6 +51,7 @@ erDiagram
 sequenceDiagram
     participant GW as GameWindow
     participant R as Run
+    participant PP as ProfilesPanel
     participant PS as ProfileStore
     participant DB as SQLite
 
