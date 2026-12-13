@@ -160,8 +160,11 @@ final class Run {
         if (expiry == null) return false;
         Cell current = bombCell;
         Cell next = current.plus(direction);
-        while (floor(next) && !bombs.containsKey(next)
-                && enemies.stream().noneMatch(e -> e.cell().equals(next))) {
+        while (floor(next) && !bombs.containsKey(next)) {
+            final Cell check = next;
+            if (enemies.stream().anyMatch(e -> e.cell().equals(check))) {
+                break;
+            }
             current = next;
             next = current.plus(direction);
         }
