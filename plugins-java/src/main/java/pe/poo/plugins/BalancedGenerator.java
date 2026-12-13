@@ -10,7 +10,7 @@ public final class BalancedGenerator implements Strategy<LevelRequest, LevelLayo
     public boolean supports(LevelRequest request) { return request.number() > 0; }
 
     public LevelLayout execute(LevelRequest request) {
-        return new LevelLayout(new Arena(request.seed(), .33),
+        return new LevelLayout(new Arena(request.seed(), .58),
             Math.min(8, 3 + (request.number() - 1) / 4));
     }
 }
