@@ -48,6 +48,7 @@ final class Run {
 
     Arena arena;
     Cell player;
+    Cell facing = new Cell(0, 1);
     Phase phase;
     List<Card> offers;
     String generator;
@@ -62,6 +63,9 @@ final class Run {
     int range;
     int moveDelay;
     boolean shield;
+    int kickCharges;
+    int gloveCharges;
+    long speedBoostUntil;
     long clock;
     long nextMove;
     long nextEnemy;
@@ -81,12 +85,19 @@ final class Run {
         range = 2;
         moveDelay = 150;
         shield = false;
+        kickCharges = 0;
+        gloveCharges = 0;
+        speedBoostUntil = 0;
         level = 0;
         defeated = 0;
         totalMillis = 0;
         damage = 0;
         elapsedSeconds = 0;
         nextLevel();
+    }
+
+    int currentMoveDelay() {
+        return clock < speedBoostUntil ? Math.max(70, moveDelay - 55) : moveDelay;
     }
 
     private void nextLevel() {
@@ -99,6 +110,7 @@ final class Run {
             level, generator, reason, damage, elapsedSeconds, seed);
         arena = selected.layout().arena();
         player = new Cell(1, 1);
+        facing = new Cell(0, 1);
         enemies.clear();
         bombs.clear();
         flames.clear();
@@ -120,24 +132,90 @@ final class Run {
         phase = Phase.PLAY;
         offers = List.of();
         damage = 0;
-        clock = nextMove = protectedUntil = 0;
-        nextEnemy = 430;
+        clock = nextMove = protectedUntil = speedBoostUntil = 0;
+        nextEnemy = 280;
     }
-
     void move(Cell direction) {
         if (phase != Phase.PLAY || clock < nextMove) {
             return;
         }
+        facing = direction;
         Cell target = player.plus(direction);
+        if (bombs.containsKey(target) && kickCharges > 0) {
+            if (kickBomb(target, direction)) {
+                kickCharges--;
+                nextMove = clock + currentMoveDelay();
+            }
+            return;
+        }
         if (floor(target) && !bombs.containsKey(target)) {
             player = target;
-            nextMove = clock + moveDelay;
+            nextMove = clock + currentMoveDelay();
+            collectPowerUp(player);
         }
     }
 
+    private boolean kickBomb(Cell bombCell, Cell direction) {
+        Long expiry = bombs.get(bombCell);
+        if (expiry == null) return false;
+        Cell current = bombCell;
+        Cell next = current.plus(direction);
+        while (floor(next) && !bombs.containsKey(next)) {
+            final Cell check = next;
+            if (enemies.stream().anyMatch(e -> e.cell().equals(check))) {
+                break;
+            }
+            current = next;
+            next = current.plus(direction);
+        }
+        if (!current.equals(bombCell)) {
+            bombs.remove(bombCell);
+            bombs.put(current, expiry);
+            return true;
+        }
+        return false;
+    }
+
     void placeBomb() {
-        if (phase == Phase.PLAY && bombs.size() < capacity && !flames.containsKey(player)) {
+        if (phase != Phase.PLAY) {
+            return;
+        }
+        if (bombs.containsKey(player) && gloveCharges > 0) {
+            if (throwBomb(player, facing)) {
+                gloveCharges--;
+            }
+            return;
+        }
+        if (bombs.size() < capacity && !flames.containsKey(player)) {
             bombs.putIfAbsent(player, clock + 1700);
+        }
+    }
+
+    private boolean throwBomb(Cell origin, Cell direction) {
+        Long expiry = bombs.get(origin);
+        if (expiry == null) return false;
+        for (int dist = 3; dist >= 1; dist--) {
+            Cell dest = new Cell(origin.x() + direction.x() * dist, origin.y() + direction.y() * dist);
+            if (floor(dest) && !bombs.containsKey(dest)
+                    && enemies.stream().noneMatch(e -> e.cell().equals(dest))) {
+                bombs.remove(origin);
+                bombs.put(dest, expiry);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void collectPowerUp(Cell cell) {
+        Arena.PowerUp item = arena.takePowerUp(cell.x(), cell.y());
+        switch (item) {
+            case EXTRA_BOMB -> capacity = Math.min(5, capacity + 1);
+            case FLAME -> range = Math.min(6, range + 1);
+            case SPEED -> speedBoostUntil = clock + 10_000L;
+            case KICK -> kickCharges = 2;
+            case GLOVE -> gloveCharges = 2;
+            case SHIELD -> shield = true;
+            case NONE -> { }
         }
     }
 
@@ -181,7 +259,7 @@ final class Run {
         blast.forEach(cell -> flames.put(cell, clock + 280));
         enemies.removeIf(enemy -> flames.containsKey(enemy.cell()));
         if (clock >= nextEnemy) {
-            nextEnemy = clock + Math.max(220, 475 - Math.min(45, level) * 5);
+            nextEnemy = clock + Math.max(175, 340 - Math.min(35, level) * 4);
             for (Enemy enemy : enemies) {
                 List<Cell> options = DIRECTIONS.stream().map(enemy.cell()::plus)
                     .filter(this::floor).filter(cell -> !bombs.containsKey(cell))
@@ -198,6 +276,8 @@ final class Run {
             } else {
                 health--;
                 damage++;
+                capacity = 1;
+                range = 2;
             }
             protectedUntil = clock + 1200;
         }
@@ -211,7 +291,6 @@ final class Run {
             if (range == 6) available.remove(Card.RANGE);
             if (moveDelay == 75) available.remove(Card.SPEED);
             if (health == maxHealth) available.remove(Card.HEAL);
-            // The shield can refresh, and the maximum-life card remains available.
             Collections.shuffle(available, random);
             offers = List.copyOf(available.subList(0, Math.min(3, available.size())));
             if (offers.size() < 3) {
@@ -228,8 +307,8 @@ final class Run {
             return;
         }
         switch (card) {
-            case EXTRA -> capacity++;
-            case RANGE -> range++;
+            case EXTRA -> capacity = Math.min(5, capacity + 1);
+            case RANGE -> range = Math.min(6, range + 1);
             case HEAL -> health = Math.min(health + 1, maxHealth);
             case SPEED -> moveDelay = Math.max(75, moveDelay - 25);
             case SHIELD -> shield = true;

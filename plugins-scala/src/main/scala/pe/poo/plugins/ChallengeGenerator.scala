@@ -5,9 +5,9 @@ import pe.poo.game.{Arena, LevelLayout, LevelRequest}
 
 final class ChallengeGenerator extends Strategy[LevelRequest, LevelLayout]:
 
-  private val baseDensity: Double = 0.43
-  private val maxDensity: Double = 0.60
-  private val densityIncrement: Double = 0.01
+  private val baseDensity: Double = 0.58
+  private val maxDensity: Double = 0.72
+  private val densityIncrement: Double = 0.015
   private val maxEnemies: Int = 10
 
   override def id(): String = "desafío"

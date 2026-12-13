@@ -10,7 +10,7 @@ public final class RecoveryGenerator implements Strategy<LevelRequest, LevelLayo
     public boolean supports(LevelRequest request) { return request.number() > 0; }
 
     public LevelLayout execute(LevelRequest request) {
-        return new LevelLayout(new Arena(request.seed(), .22),
+        return new LevelLayout(new Arena(request.seed(), .48),
             Math.min(8, 2 + (request.number() - 1) / 4));
     }
 }

@@ -13,7 +13,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.IdentityHashMap;
 import java.awt.image.BufferedImage;
 import java.util.Map;
@@ -147,11 +149,11 @@ public final class GameWindow {
     }
 
     private void syncMotion() {
-        playerMotion.moveTo(run.player, animationTime, run.moveDelay);
+        playerMotion.moveTo(run.player, animationTime, run.currentMoveDelay());
         enemyMotion.keySet().retainAll(run.enemies);
         for (Enemy enemy : run.enemies) {
             enemyMotion.computeIfAbsent(enemy, actor -> new Motion(actor.cell()))
-                .moveTo(enemy.cell(), animationTime, 155);
+                .moveTo(enemy.cell(), animationTime, 120);
         }
     }
 
@@ -196,7 +198,6 @@ public final class GameWindow {
             return Math.max(0, Math.min(1, (now - startTime) / (double) duration));
         }
     }
-
     private void showOverlay() {
         held.clear();
         rewards.removeAll();
@@ -328,7 +329,6 @@ public final class GameWindow {
             g.dispose();
         }
     }
-
     private final class Board extends JPanel {
         Board() {
             setBackground(BACKGROUND);
@@ -363,6 +363,36 @@ public final class GameWindow {
                         case CRATE -> StationArt.CRATE;
                     };
                     g.drawImage(sprite, x * size, y * size, size, size, null);
+                }
+            }
+            for (int y = 0; y < Arena.HEIGHT; y++) {
+                for (int x = 0; x < Arena.WIDTH; x++) {
+                    Arena.PowerUp item = run.arena.powerUpAt(x, y);
+                    if (item != Arena.PowerUp.NONE) {
+                        Color badgeColor = switch (item) {
+                            case EXTRA_BOMB -> AMBER;
+                            case FLAME -> new Color(0xff7b54);
+                            case SPEED -> new Color(0x8fbbff);
+                            case KICK -> new Color(0xffd166);
+                            case GLOVE -> new Color(0x06d6a0);
+                            case SHIELD -> new Color(0xcaa9ff);
+                            case NONE -> MINT;
+                        };
+                        String code = switch (item) {
+                            case EXTRA_BOMB -> "+B";
+                            case FLAME -> "+F";
+                            case SPEED -> "VEL";
+                            case KICK -> "PAT";
+                            case GLOVE -> "GUA";
+                            case SHIELD -> "ESC";
+                            case NONE -> "";
+                        };
+                        int pad = Math.max(4, size / 7);
+                        plate(g, x * size + pad, y * size + pad, size - pad * 2, size - pad * 2, PANEL, badgeColor);
+                        g.setFont(pixel(Math.max(11, size / 3)));
+                        g.setColor(badgeColor);
+                        center(g, code, x * size + size / 2, y * size + size / 2 + size / 8);
+                    }
                 }
             }
             g.drawImage(run.enemies.isEmpty() ? StationArt.EXIT_OPEN : StationArt.EXIT_CLOSED,
@@ -420,17 +450,25 @@ public final class GameWindow {
             g.setFont(BODY.deriveFont(13f));
             g.setColor(MUTED);
             g.drawString(run.generator.toUpperCase(Locale.ROOT) + "  ·  " + run.reason, left, top - 16);
-            if (run.shield) {
-                String shield = "Escudo activo";
+            List<String> activeBuffs = new ArrayList<>();
+            if (run.shield) activeBuffs.add("Escudo");
+            if (run.clock < run.speedBoostUntil) {
+                long secs = Math.max(1, (run.speedBoostUntil - run.clock + 999) / 1000);
+                activeBuffs.add("Vel " + secs + "s");
+            }
+            if (run.kickCharges > 0) activeBuffs.add("Patada x" + run.kickCharges);
+            if (run.gloveCharges > 0) activeBuffs.add("Guante x" + run.gloveCharges);
+            if (!activeBuffs.isEmpty()) {
+                String statusText = String.join(" · ", activeBuffs);
                 g.setColor(MINT);
-                g.drawString(shield, left + width - g.getFontMetrics().stringWidth(shield), top - 16);
+                g.drawString(statusText, left + width - g.getFontMetrics().stringWidth(statusText), top - 16);
             }
         }
 
         private void footer(Graphics2D g, int left, int bottom, int width) {
             g.setFont(BODY.deriveFont(13f));
             g.setColor(TEXT);
-            g.drawString("WASD o flechas: mover  ·  Espacio: bomba", left, bottom + 26);
+            g.drawString("WASD o flechas: mover  ·  Espacio: bomba/lanzar", left, bottom + 26);
             String status = run.enemies.isEmpty() ? "Salida abierta" : "Enemigos: " + run.enemies.size();
             g.setFont(pixel(17));
             g.setColor(run.enemies.isEmpty() ? MINT : AMBER);
