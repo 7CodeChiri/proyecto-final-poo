@@ -34,11 +34,16 @@ public abstract class Enemy {
     }
 
     public static final class Chaser extends Enemy {
+        public static final int DETECTION_RADIUS = 4;
+
         public Chaser(Cell cell) { super(cell); }
 
         protected Cell choose(List<Cell> options, Cell player, Random random) {
-            return options.stream().min(java.util.Comparator.comparingInt(player::distance))
-                .orElseThrow();
+            if (cell().distance(player) <= DETECTION_RADIUS) {
+                return options.stream().min(java.util.Comparator.comparingInt(player::distance))
+                    .orElseThrow();
+            }
+            return options.get(random.nextInt(options.size()));
         }
     }
 }
